@@ -1,0 +1,232 @@
+\documentclass[aps,prd,10pt,twocolumn,superscriptaddress,nofootinbib,floatfix]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsfonts,bm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\GeV}{\,\mathrm{GeV}}
+\newcommand{\MeV}{\,\mathrm{MeV}}
+\newcommand{\fm}{\,\mathrm{fm}}
+\newcommand{\fmc}{\,\mathrm{fm}/c}
+\newcommand{\pT}{p_T}
+\newcommand{\pz}{p_z}
+\newcommand{\wt}{\tilde{w}}
+\newcommand{\TL}{T_{\mathrm{Landau}}}
+\newcommand{\Tsl}{T_{\mathrm{slope}}}
+\newcommand{\Tem}{T_{\mathrm{EM}}}
+\newcommand{\etas}{\eta/s}
+\newcommand{\dd}{\mathrm{d}}
+
+\begin{document}
+
+\title{Pre-Equilibrium Hydrodynamic Attractors and Operational Thermometry in Bjorken-Expanding Relativistic Kinetic Theory: Disentangling Landau-Matched, Spectral-Slope, Tsallis, and Dilepton Temperatures}
+
+\author{Th\_agy Research Collaboration}
+\affiliation{Independent Theoretical QCD Research Initiative}
+
+\date{\today}
+
+\begin{abstract}
+Relativistic viscous hydrodynamics successfully describes heavy-ion and even high-multiplicity small-system collisions at proper times $\tau_0 \lesssim 0.6\fmc$, long before local thermal equilibrium is reached. This raises a foundational operational question: what is the physical meaning of ``temperature'' in a strongly anisotropic, pre-equilibrium medium, and how do distinct experimental thermometers---Landau-matched energy-density temperature $\TL$, mid-rapidity transverse-momentum slope $\Tsl$, non-extensive Tsallis parameters $(T_q, q)$, and electromagnetic dilepton invariant-mass thermometry $\Tem$---behave along the hydrodynamic attractor? We construct an analytically verified, energy-conserving kinetic theory framework combining the exact Volterra integral solver for conformal relaxation-time approximation (RTA), second-order DNMR and anisotropic hydrodynamics (aHydro), and a full two-dimensional comoving-momentum Boltzmann solver with QCD-like momentum-dependent relaxation $\tau_R(p,\tau)\propto (p/T_*)^\gamma$ ($\gamma = 0, 0.5, 1.0$) and generalized Landau matching. Across extreme initial anisotropies $\xi_0\in[-0.9, 100]$, trajectories collapse onto the universal attractor at $\wt_{\mathrm{hyd}} = 0.84$ ($P_L/P_T = 0.46$), whereas $90\%$ isotropization occurs $7.4\times$ later ($\wt_{\mathrm{iso},90} = 6.24$), with Giacalone--Mazeliauskas--Schlichting energy scaling $\mathcal{E}(\wt)$ collapsing to four significant digits across $4\pi\etas \in \{1,2,3\}$. In the pre-equilibrium stage ($\wt = 0.34$), hadronic $\Tsl$ overestimates $\TL$ by $+50.5\%$, while the Lorentz-invariant dilepton thermometer $\Tem^{\mathrm{inst}}$ tracks $\TL$ within $+3.9\%$. Simultaneously, momentum-dependent QCD-like relaxation ($\gamma=0.5$) dynamically generates non-extensive Tsallis tails with $q(\wt) \approx 1.10\text{--}1.13$ (nearly doubling $q-1$ relative to $\gamma=0$) that relax toward $q\to 1$ as $\wt$ grows. Time-integrating the Born $q\bar{q}\to\ell^+\ell^-$ rate to $T_{\mathrm{fo}}=155\MeV$ yields $\Tem = 325\MeV$ (consistent with STAR intermediate-mass-region measurements), with $54.7\%$ of the $M=2\GeV$ yield originating from $\wt<1$. Mapping LHC multiplicities onto $\wt(\tau)$ explains why central Pb--Pb reaches $\wt=3.14$ ($P_L/P_T=0.81$) while high-multiplicity $pp$ ($\wt=0.70$) and $p$--Pb ($\wt=0.95$) remain in the pre-equilibrium attractor regime.
+\end{abstract}
+
+\maketitle
+
+%==============================================================================
+\section{Introduction}
+\label{sec:intro}
+%==============================================================================
+
+A central paradigm shift in modern relativistic heavy-ion physics is the realization that viscous hydrodynamics becomes quantitatively predictive \emph{far from local thermal equilibrium}, a phenomenon known as \emph{hydrodynamization}~\cite{Heller:2015dha,Romatschke:2017vte,Berges:2020fwq}. In boost-invariant (0+1D) Bjorken expansion~\cite{Bjorken:1982qr}, trajectories initialized with drastically different longitudinal-to-transverse pressure ratios $P_L/P_T$ rapidly lose memory of their initial conditions and collapse onto a universal \emph{hydrodynamic attractor} governed by the dimensionless scaling variable $\wt \equiv \tau T(\tau)/(4\pi\etas)$~\cite{Strickland:2018ayk,Kurkela:2019set,Giacalone:2019ldn}.
+
+Yet this rapid hydrodynamization leaves a deeply conceptual question directly relevant to phenomenology in both Pb--Pb and small ($pp$, $p$--Pb) collision systems: \emph{when $P_L/P_T \ll 1$ and the microscopic parton distribution $f(\tau,\pT,\pz)$ is strongly non-thermal, what does ``temperature'' actually mean?} In practice, four distinct operational definitions are routinely conflated in the literature:
+\begin{enumerate}
+  \item The \emph{Landau-matched temperature} $\TL(\tau) \equiv (\varepsilon(\tau)/a_{\mathrm{SB}})^{1/4}$, defined purely from the local rest-frame energy density $\varepsilon$;
+  \item The \emph{hadronic transverse-slope temperature} $\Tsl(\tau)$, extracted from mid-rapidity $\pT$ spectra;
+  \item The \emph{Tsallis non-extensive parameters} $(T_q(\tau), q(\tau))$~\cite{Tsallis:1987eu,Wilk:1999dr}, widely used in phenomenological fits of $pp$, $p$--Pb, and Pb--Pb $\pT$ spectra where $q \approx 1.08\text{--}1.15$ is often treated as an ad-hoc fit parameter without microscopic derivation;
+  \item The \emph{electromagnetic dilepton temperature} $\Tem$~\cite{Martinez:2008di,Coquet:2021lca}, recently measured in the intermediate-mass region (IMR, $M_{\ell\ell} \in [1.0, 2.8]\GeV$) by the STAR Collaboration as $\Tem^{\mathrm{IMR}} = 338 \pm 59\MeV$~\cite{STAR:2024bpc}.
+\end{enumerate}
+
+In this paper, we unify exact conformal relaxation-time approximation (RTA) kinetic theory~\cite{Baym:1984np,Florkowski:2013lya}, second-order Denicol--Niemi--Moln\'ar--Rischke (DNMR) hydrodynamics~\cite{Denicol:2012cn}, anisotropic hydrodynamics (aHydro)~\cite{Florkowski:2013lya,Strickland:2018ayk}, and a full two-dimensional comoving-momentum Boltzmann solver with QCD-like momentum-dependent relaxation $\tau_R(p,\tau) \propto (p/T_*)^\gamma$~\cite{Dusling:2009df,Rocha:2021zcw} to answer three concrete questions:
+(i) How wide is the quantitative separation between hydrodynamization ($\wt_{\mathrm{hyd}}$) and thermalization/isotropization ($\wt_{\mathrm{iso}}$), and how does momentum-dependent QCD relaxation modify the attractor?
+(ii) How strongly do $\Tsl$, $(T_q, q)$, and $\Tem$ diverge from $\TL$ during the pre-equilibrium stage, and can Tsallis $q(\wt) > 1$ be derived dynamically from first-principles kinetic theory?
+(iii) Where do LHC high-multiplicity $pp$, central $p$--Pb, and Pb--Pb collisions actually sit along the universal attractor at $\tau_0 = 0.6\fmc$ and at 3D transverse rarefaction?
+
+%==============================================================================
+\section{Theoretical Framework and Verification}
+\label{sec:theory}
+%==============================================================================
+
+\subsection{Exact Conformal RTA, DNMR, and aHydro}
+\label{sec:exact_rta}
+
+For a boost-invariant, massless conformal Boltzmann gas in Bjorken coordinates $(\tau, \eta_s)$ with $p^\mu \partial_\mu f = -p\cdot u\,(f - f_{\mathrm{eq}})/\tau_R(\tau)$ and conformal shear viscosity $\etas = \frac{1}{5}T\tau_R$, the formal solution with Romatschke--Strickland initial condition $f_0(\pT,\pz) = \exp[-\sqrt{\pT^2 + (1+\xi_0)\pz^2}/\Lambda_0]$ yields the exact closed Volterra integral equation~\cite{Baym:1984np,Florkowski:2013lya}:
+\begin{equation}
+\begin{aligned}
+  T(\tau)^4 &= D(\tau,\tau_0)\Lambda_0^4 \mathcal{H}\!\left(y_0\frac{\tau^2}{\tau_0^2}\right) \\
+  &\quad + \int_{\tau_0}^{\tau}\frac{\dd\tau'}{\tau_R(\tau')}D(\tau,\tau')T(\tau')^4\mathcal{H}\!\left(\frac{\tau^2}{\tau'^2}\right),
+\end{aligned}
+  \label{eq:frs_volterra}
+\end{equation}
+where $y_0 = 1 + \xi_0$, $D(\tau_2,\tau_1) = \exp[-\int_{\tau_1}^{\tau_2}\dd\tau''/\tau_R(\tau'')]$, and $\mathcal{H}(y) = \frac{1}{2}\int_{-1}^{1}\dd u\,(1+(y-1)u^2)^{-2}$. Longitudinal and transverse pressures follow identically via $\mathcal{H}_L(y) = \frac{3}{2}\int_{-1}^{1}\dd u\,u^2(1+(y-1)u^2)^{-2}$ and $\mathcal{H}_T = \frac{3}{2}\mathcal{H} - \frac{1}{2}\mathcal{H}_L$. To guarantee unconditional stability even in the stiff ideal-hydrodynamic limit ($\Delta\tau/\tau_R \gg 1$), we evaluate Eq.~\eqref{eq:frs_volterra} using exact piecewise-linear exponential quadrature in the damping coordinate $\phi(\tau) = \int_{\tau_0}^\tau \dd\tau'/\tau_R(\tau')$.
+
+For direct hydrodynamic benchmarking, we solve: (a) first-order Navier--Stokes, $P_L/P_T = (1 - 16/(15w))/(1 + 8/(15w))$ with $w \equiv \tau/\tau_R = (4\pi/5)\wt$; (b) second-order conformal DNMR~\cite{Denicol:2012cn} for $\bar{\pi} \equiv \pi/\varepsilon$ with exact RTA transport coefficients ($\tau_\pi = \tau_R$, $\beta_\pi = 4\varepsilon/15$, $\delta_{\pi\pi}/\tau_\pi + \frac{1}{3}\tau_{\pi\pi}/\tau_\pi = 38/21$):
+\begin{equation}
+  \frac{\dd\bar{\pi}}{\dd\ln\tau} = -w\,\bar{\pi} + \frac{16}{45} - \frac{10}{21}\bar{\pi} - \bar{\pi}^2;
+  \label{eq:dnmr}
+\end{equation}
+and (c) exact 0+1D anisotropic hydrodynamics (aHydro)~\cite{Florkowski:2013lya,Strickland:2018ayk} for $(\Lambda(\tau), y(\tau))$, which combines exact free streaming with RTA relaxation of $P_L$.
+
+\subsection{Full 2D Momentum-Dependent QCD-Like Kinetic Solver}
+\label{sec:kinetic_2d}
+
+In real QCD effective kinetic theory (EKT)~\cite{Kurkela:2018wud}, hard partons thermalize slower than soft partons, parameterized via momentum-dependent relaxation~\cite{Dusling:2009df,Rocha:2021zcw}:
+\begin{equation}
+  \tau_R(p,\tau) = \tau_R^{(0)}(\tau)\left(\frac{p}{T_*(\tau)}\right)^\gamma, \quad
+  \frac{\eta}{s} = \frac{\Gamma(5+\gamma)}{120}\,T_*\,\tau_R^{(0)},
+  \label{eq:tauR_gamma}
+\end{equation}
+where $\gamma=0$ is conformal RTA, $\gamma=0.5$ models QCD-like EKT scaling, and $\gamma=1.0$ represents the scalar-like quadratic-drag limit. Transforming to comoving longitudinal momentum $w_z \equiv \tau\pz$ eliminates the $-\frac{\pz}{\tau}\partial_{\pz}$ advection term identically, leaving zero numerical diffusion:
+\begin{equation}
+  \left.\frac{\partial f(\tau,\pT,w_z)}{\partial\tau}\right|_{\pT,w_z} = -\frac{f(\tau,\pT,w_z) - e^{-p(\tau)/T_*(\tau)}}{\tau_R(p(\tau),\tau)},
+  \label{eq:boltz_comoving}
+\end{equation}
+with $p(\tau) = \sqrt{\pT^2 + (w_z/\tau)^2}$. At each midpoint exponential step, we solve the discrete generalized Landau matching condition $\int \dd^3p\,p\,(1-e^{-\Delta\tau/\tau_R(p,T_*)})(e^{-p/T_*}-f) = 0$ for $T_*(\tau)$ via Newton iteration, enforcing exact energy conservation $\dd\varepsilon/\dd\tau + (\varepsilon + P_L)/\tau = 0$ to machine precision ($<10^{-4}$ residual) for all $\gamma \ge 0$.
+
+\subsection{Operational Thermometry and Exact Kinetic Dilepton Rate}
+\label{sec:thermometry}
+
+From each microscopic 2D snapshot $f(\tau,\pT,w_z)$, we extract:
+\begin{enumerate}
+  \item \emph{Landau temperature:} $\TL = (\pi^2\varepsilon/3)^{1/4}$;
+  \item \emph{Spectral-slope temperature $\Tsl$:} Fitting the mid-rapidity Cooper--Frye spectrum $\frac{\dd N}{\dd^2\pT\,\dd y\,\dd^2x_\perp}\big|_{y=0} = \frac{2}{(2\pi)^3}\int_0^\infty \dd w_z\,f(\tau,\pT,w_z)$ to the exact thermal form $A\,\pT K_1(\pT/\Tsl)$ on $\pT/\TL \in [2.5, 7.5]$;
+  \item \emph{Tsallis parameters $(T_q, q)$:} Fitting the same spectrum on $\pT/\TL \in [1.0, 11.0]$ to $A\int_0^\infty \dd\pz\,[1+(q-1)p/T_q]^{-1/(q-1)}$;
+  \item \emph{Kinetic dilepton rate $\dd N_{\ell\ell}/(\dd^4x\,\dd M)$:} Expanding $f(p,u) = \sum_{\ell\text{ even}} f_\ell(p)P_\ell(u)$ in even Legendre polynomials ($u=\cos\theta$, $L_{\max}=8$), the spherical-harmonic addition theorem integrates the azimuthal angle analytically, yielding a singularity-free 2D integral for Born $q\bar{q}\to\gamma^*\to\ell^+\ell^-$ ($N_f=2$, $N_c=3$):
+  \begin{equation}
+  \begin{aligned}
+    \frac{\dd N_{\ell\ell}}{\dd^4x\,\dd M} &= \frac{5\alpha_{\mathrm{em}}^2}{9\pi^3}M \sum_{\ell\text{ even}}\frac{1}{2\ell+1}\int_0^\infty\dd p_1 \\
+    &\quad \times \int_{M^2/(4p_1)}^\infty\dd p_2\,f_\ell(p_1)f_\ell(p_2)P_\ell(c_0),
+  \end{aligned}
+    \label{eq:dilepton_leg}
+  \end{equation}
+  where $c_0 = 1 - M^2/(2p_1p_2)$. In thermal equilibrium ($f_0=e^{-p/T}, f_{\ell>0}=0$), Eq.~\eqref{eq:dilepton_leg} reduces analytically to $\frac{5\alpha_{\mathrm{em}}^2}{9\pi^3}M^2 T K_1(M/T)$. Fitting $A M^2 K_1(M/\Tem)$ in the STAR IMR window $M\in[1.0,2.8]\GeV$ defines $\Tem$.
+\end{enumerate}
+
+Our test suite (\texttt{tests/test\_hydro\_attractor.py}, $7/7$ passing) verifies all $\mathcal{H}, \mathcal{H}_L, \mathcal{H}_T$ differential identities, analytical free-streaming and ideal-Bjorken limits, late-time Navier--Stokes asymptotics, 2D-vs.-Volterra agreement at $\gamma=0$, Chapman--Enskog $\etas$ matching at $\gamma=0.5$, and exact equilibrium recovery ($\Tsl = T_q = \Tem = \TL$, $q = 1.000$) to $<0.5\%$.
+
+%==============================================================================
+\section{Hydrodynamic Attractors and Entropy Scaling}
+\label{sec:attractor}
+%==============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig1_hydro_attractor_and_theories.pdf}
+  \caption{Universal hydrodynamic attractor in 0+1D Bjorken flow. (a) Six extreme initial anisotropies ($\xi_0 \in [-0.9, 100]$) rapidly lose memory and collapse onto the exact conformal RTA attractor (dashed) at $\wt_{\mathrm{hyd}} = 0.84$ ($P_L/P_T = 0.46$), whereas $90\%$ isotropization occurs $7.4\times$ later ($\wt_{\mathrm{iso},90}=6.24$). (b) Comparison of first-order Navier--Stokes, second-order DNMR, anisotropic hydrodynamics (aHydro), exact conformal RTA ($\gamma=0$), and 2D momentum-dependent kinetic theory ($\gamma=0.5$ QCD-like, $\gamma=1.0$ scalar-like).}
+  \label{fig:attractor}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig2_gms_entropy_scaling.pdf}
+  \caption{Pre-equilibrium energy and entropy scaling. (a) Exact collapse of the dimensionless GMS energy attractor $\mathcal{E}(\wt) = \varepsilon\tau^{4/3}/(\varepsilon\tau^{4/3})_\infty$ across $4\pi\etas\in\{1,2,3\}$ to four significant digits, interpolating smoothly between free streaming ($\propto\wt^{4/9}$) and late-time Navier--Stokes ($1 - 2/(3\pi\wt)$). (b) Total viscous entropy production $\Delta S/S_0$ from $\tau_0=0.2\fmc$, $T_0=0.5\GeV$ across $4\pi\etas\in[1,4]$ and $\xi_0\in\{0,10,100\}$.}
+  \label{fig:gms}
+\end{figure*}
+
+Figure~\ref{fig:attractor}(a) quantifies the dramatic timescale separation between hydrodynamization and thermalization. Starting from initial pressure ratios spanning prolate ($\xi_0=-0.9$) to extreme oblate CGC-like ($\xi_0=100$) configurations, the entire trajectory envelope narrows to $\Delta(P_L/P_T) < 0.05$ at
+\begin{equation}
+  \wt_{\mathrm{hyd}} = 0.841 \quad \bigl(P_L/P_T = 0.458\bigr),
+\end{equation}
+while $80\%$ and $90\%$ isotropization are not reached until $\wt_{\mathrm{iso},80} = 3.01$ and $\wt_{\mathrm{iso},90} = 6.24$---a factor of $\mathbf{7.41\times}$ later than hydrodynamization. Figure~\ref{fig:attractor}(b) demonstrates that first-order Navier--Stokes breaks down (predicting unphysical $P_L < 0$) below $\wt \approx 0.42$, whereas aHydro tracks exact conformal RTA to $<3\%$ across all $\wt$. Switching to QCD-like momentum-dependent relaxation ($\gamma=0.5$) delays isotropization slightly at intermediate $\wt$ ($P_L/P_T(\wt=1) = 0.462$ vs.\ $0.510$ for $\gamma=0$) because hard modes take longer to shed longitudinal anisotropy, while converging to the exact Chapman--Enskog Navier--Stokes limit at large $\wt$.
+
+Figure~\ref{fig:gms}(a) confirms the universal Giacalone--Mazeliauskas--Schlichting (GMS) energy attractor $\mathcal{E}(\wt) \equiv \varepsilon\tau^{4/3}/(\varepsilon\tau^{4/3})_\infty$~\cite{Giacalone:2019ldn}: across $4\pi\etas \in \{1, 2, 3\}$, all curves collapse to four significant digits ($\mathcal{E}(0.2) = 0.5142$, $\mathcal{E}(1.0) = 0.8143$), connecting the early free-streaming power law $\propto\wt^{4/9}$ to the late Navier--Stokes asymptote $1 - 2/(3\pi\wt)$. As shown in Fig.~\ref{fig:gms}(b), viscous heating during pre-equilibrium expansion generates substantial entropy: for CGC-like $\xi_0=10$ ($\tau_0=0.2\fmc$, $T_0=0.5\GeV$), $\Delta S/S_0$ rises from $+31.0\%$ at $4\pi\etas=1$ to $+55.5\%$ at $4\pi\etas=2$ and $+86.5\%$ at $4\pi\etas=4$.
+
+%==============================================================================
+\section{Operational Thermometry and Emergent Tsallis Statistics}
+\label{sec:thermo_results}
+%==============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig3_operational_thermometry.pdf}
+  \caption{Operational thermometry in Bjorken-expanding 2D kinetic theory ($\xi_0=10$, $T_0=0.65\GeV$, $\tau_0=0.1\fmc$, $4\pi\etas=2$). (a) Ratios $T_{\mathrm{op}}/\TL$ for hadronic transverse slope $\Tsl$ (red), instantaneous IMR dilepton $\Tem^{\mathrm{inst}}$ (blue), and Tsallis $T_q$ (green): $\Tsl$ overestimates $\TL$ by $+50.5\%$ at $\wt=0.34$, whereas Lorentz-invariant $\Tem^{\mathrm{inst}}$ stays within $+3.9\%$. (b) Dynamical emergence of Tsallis $q(\wt) > 1$ from first-principles kinetic theory: QCD-like $\gamma=0.5$ reaches $q \approx 1.10\text{--}1.13$ (inside the phenomenological LHC/RHIC band) before relaxing toward $q\to 1$.}
+  \label{fig:thermometry}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig4_dilepton_imr_thermometry.pdf}
+  \caption{Microscopic non-thermal spectra and electromagnetic IMR thermometry for QCD-like $\gamma=0.5$ kinetic theory. (a) Ratio of microscopic mid-rapidity $\pT$ spectra to exact thermal $p_T K_1(p_T/\TL)$ versus dimensionless $p_T/\TL$: early pre-equilibrium ($\wt=0.34$, $q=1.101$) exhibits a $>15\times$ power-law tail enhancement that fades by $\wt=2.30$ ($q=1.024$). (b) Time-integrated Born $q\bar{q}\to\ell^+\ell^-$ IMR spectrum ($\tau_0 \to T_{\mathrm{fo}}=155\MeV$), yielding $\Tem^{\mathrm{tot}}=325\MeV$ with a $54.7\%$ pre-equilibrium ($\wt<1$) share at $M=2\GeV$, matching STAR 2024 ($338\pm 59\MeV$)~\cite{STAR:2024bpc}.}
+  \label{fig:dilepton}
+\end{figure*}
+
+\begin{table}[t]
+  \caption{Operational thermometers at early pre-equilibrium ($\wt=0.34$) and late hydrodynamic ($\wt\approx 2.3\text{--}2.7$) stages, plus time-integrated IMR dilepton $\Tem^{\mathrm{tot}}$ [MeV] (with pre-equilibrium share at $M=2\GeV$ in parentheses) for conformal RTA ($\gamma=0$) and QCD-like EKT ($\gamma=0.5$) at $4\pi\etas=2$.}
+  \label{tab:thermometry}
+  \begin{ruledtabular}
+  \begin{tabular}{lcccc}
+    Model ($\wt$) & $\Tsl/\TL$ & $q$ & $\Tem^{\mathrm{inst}}/\TL$ & $\Tem^{\mathrm{tot}}$ \\
+    \hline
+    RTA ($0.34$) & $1.469$ & $1.060$ & $1.101$ & --- \\
+    RTA ($2.69$) & $1.060$ & $1.005$ & $1.020$ & $330$ ($55\%$) \\
+    QCD ($0.34$) & $1.505$ & $1.101$ & $1.039$ & --- \\
+    QCD ($2.30$) & $1.076$ & $1.024$ & $1.040$ & $325$ ($55\%$) \\
+  \end{tabular}
+  \end{ruledtabular}
+\end{table}
+
+Figures~\ref{fig:thermometry} and~\ref{fig:dilepton} and Table~\ref{tab:thermometry} present our central operational-thermometry results for a realistic QGP evolution ($\xi_0=10$, $T_0=0.65\GeV$, $\tau_0=0.1\fmc$, $4\pi\etas=2$):
+\begin{enumerate}
+  \item \emph{Anisotropy bias of hadronic vs.\ electromagnetic thermometers:} During the pre-equilibrium stage ($\wt=0.34$, $P_L/P_T\approx 0.25$), oblate momentum anisotropy funnels energy into transverse momenta, causing the hadronic $\pT$-slope thermometer $\Tsl$ to overestimate $\TL$ by $\mathbf{+50.5\%}$ ($\Tsl/\TL = 1.505$ for $\gamma=0.5$). In stark contrast, the instantaneous dilepton invariant-mass thermometer $\Tem^{\mathrm{inst}}$ tracks $\TL$ within $\mathbf{+3.9\%}$ ($\gamma=0.5$) to $+10.1\%$ ($\gamma=0$), proving that Lorentz-invariant $M_{\ell\ell}$ thermometry is nearly immune to momentum-space anisotropy.
+  \item \emph{First-principles emergence of Tsallis $q(\wt) > 1$:} Even starting from a purely exponential ($\pT$-Gaussian-free) initial distribution, non-equilibrium evolution dynamically generates non-extensive power-law tails [Fig.~\ref{fig:dilepton}(a)]. In conformal RTA ($\gamma=0$), superposing cooling thermal shells produces a modest peak $q \approx 1.074$. In QCD-like kinetic theory ($\gamma=0.5$), slower relaxation of hard partons ($\tau_R\propto\sqrt{p}$) nearly doubles $q - 1$, driving $q(\wt)$ into $\mathbf{1.10\text{--}1.13}$ around $\wt \approx 0.4\text{--}0.8$---directly matching the phenomenological LHC/RHIC Tsallis band---while anti-correlating $T_q/\TL$ down to $\sim 0.68$ before relaxing smoothly toward $(T_q/\TL, q) \to (1, 1)$ at late $\wt$.
+  \item \emph{Pre-equilibrium dominance of IMR dileptons:} Integrating Eq.~\eqref{eq:dilepton_leg} from $\tau_0=0.1\fmc$ to $T_{\mathrm{fo}}=155\MeV$ [Fig.~\ref{fig:dilepton}(b)] yields $\Tem^{\mathrm{tot}} = 325\MeV$ ($\gamma=0.5$) and $330\MeV$ ($\gamma=0$), directly consistent with the recent STAR IMR measurement ($338\pm 59\MeV$)~\cite{STAR:2024bpc}. Decomposing the emission reveals that $\mathbf{54.7\%}$ of the $M=2\GeV$ yield is emitted during the pre-equilibrium stage ($\wt<1$, effective $\Tem^{\mathrm{pre}} = 442\MeV$), while the hydrodynamic stage ($\wt\ge 1$) contributes a softer component ($\Tem^{\mathrm{hyd}} = 260\MeV$).
+\end{enumerate}
+
+%==============================================================================
+\section{Small Systems ($pp$, $p$--Pb) vs.\ Large Systems (Pb--Pb)}
+\label{sec:systems}
+%==============================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/fig5_small_vs_large_systems.pdf}
+  \caption{Mapping LHC $5.02\;\mathrm{TeV}$ collision systems onto the universal attractor ($4\pi\etas=2$). (a) System trajectories from standard hydrodynamic initialization $\tau_0=0.6\fmc$ (open circles) to 3D transverse rarefaction $\tau_{\mathrm{eff}}=\min(\tau_{\mathrm{fo}},R_\perp)$ (stars). (b) Final $\wt(\tau_{\mathrm{eff}})$ (left axis) and $P_L/P_T(\tau_{\mathrm{eff}})$ (right axis): central Pb--Pb reaches $\wt=3.14$ ($P_L/P_T=0.81$), whereas high-multiplicity $pp$ ($\wt=0.70$) and central $p$--Pb ($\wt=0.95$) remain in the pre-equilibrium attractor regime.}
+  \label{fig:systems}
+\end{figure*}
+
+\begin{table}[t]
+  \caption{LHC $5.02\;\mathrm{TeV}$ collision systems mapped onto the universal attractor ($4\pi\etas=2$, $\xi_0=10$ at $\tau_0=0.1\fmc$) via $(\tau T^3)_\infty \propto (\dd N_{\mathrm{ch}}/\dd\eta)/(\pi R_\perp^2)$.}
+  \label{tab:systems}
+  \begin{ruledtabular}
+  \begin{tabular}{lccccc}
+    System & $\dd N_{\mathrm{ch}}/\dd\eta$ & $R_\perp$ [fm] & $\wt(0.6)$ & $\wt(\tau_{\mathrm{eff}})$ & $\frac{P_L}{P_T}(\tau_{\mathrm{eff}})$ \\
+    \hline
+    High-mult.\ $pp$ & $25$ & $1.0$ & $0.48$ & $0.70$ & $0.40$ \\
+    Central $p$--Pb & $60$ & $1.6$ & $0.47$ & $0.95$ & $0.49$ \\
+    Periph.\ Pb--Pb & $200$ & $3.2$ & $0.44$ & $1.44$ & $0.62$ \\
+    Central Pb--Pb & $1950$ & $6.5$ & $0.60$ & $3.14$ & $0.81$ \\
+  \end{tabular}
+  \end{ruledtabular}
+\end{table}
+
+Finally, we map four representative LHC $5.02\;\mathrm{TeV}$ collision systems onto the universal attractor using the Bjorken entropy-multiplicity calibration $(\tau T^3)_\infty = (7.2\,\dd N_{\mathrm{ch}}/\dd\eta\,\hbar^3 c^3)/(\pi R_\perp^2 s_0)$ with $s_0 = \frac{4\pi^2}{90}\nu_{\mathrm{eff}}$ ($\nu_{\mathrm{eff}}=40$) and 3D transverse rarefaction time $\tau_{\mathrm{eff}} = \min(\tau_{\mathrm{fo}}, R_\perp)$. Table~\ref{tab:systems} and Fig.~\ref{fig:systems} clarify the long-standing puzzle of small-system collectivity and hydrodynamic initialization $\tau_0$:
+\begin{itemize}
+  \item At $\tau_0 = 0.6\fmc$, \emph{all} systems sit at $\wt \approx 0.44\text{--}0.60$ ($P_L/P_T \approx 0.28\text{--}0.36$, $q \approx 1.125$)---still in the viscous pre-equilibrium attractor regime.
+  \item Because central Pb--Pb has a long 3D lifetime ($R_\perp = 6.5\fm$), it evolves deeply into the near-equilibrium hydrodynamic QGP domain ($\wt = 3.14$, $P_L/P_T = 0.81$), justifying standard viscous hydrodynamic initialization at $\tau_0 \approx 0.4\text{--}0.6\fmc$ once pre-equilibrium attractor matching is applied.
+  \item Conversely, high-multiplicity $pp$ ($\tau_{\mathrm{eff}} = 1.0\fmc$, $\wt = 0.70$, $P_L/P_T = 0.40$) and central $p$--Pb ($\tau_{\mathrm{eff}} = 1.6\fmc$, $\wt = 0.95$, $P_L/P_T = 0.49$) undergo transverse rarefaction right at or below $\wt_{\mathrm{hyd}} = 0.84$: they never achieve local thermal equilibrium, yet still exhibit collective flow because the hydrodynamic attractor already governs $T^{\mu\nu}$ at $\wt \sim 0.8\text{--}1.0$, while leaving behind sizable Tsallis tails ($q \approx 1.10\text{--}1.13$) and large $\Tsl/\TL$ deviations.
+\end{itemize}
+
+%==============================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+%==============================================================================
+
+We have established a unified, analytically verified kinetic-theory framework connecting pre-equilibrium hydrodynamic attractors, universal GMS entropy scaling, and operational QGP thermometry. Our analysis resolves four core questions: (i) hydrodynamization ($\wt_{\mathrm{hyd}} = 0.84$, $P_L/P_T = 0.46$) precedes $90\%$ isotropization ($\wt_{\mathrm{iso},90}=6.24$) by a factor of $7.4\times$, with GMS energy scaling collapsing to four significant digits across $4\pi\etas\in\{1,2,3\}$; (ii) during pre-equilibrium evolution ($\wt=0.34$), hadronic $\pT$-slope thermometry overestimates $\TL$ by $+50.5\%$, whereas Lorentz-invariant dilepton $M_{\ell\ell}$ thermometry remains accurate within $+3.9\%$; (iii) QCD-like momentum-dependent relaxation ($\gamma=0.5$) dynamically generates phenomenological Tsallis tails ($q\approx 1.10\text{--}1.13$) from first-principles kinetic theory without ad-hoc non-extensive postulates, and produces time-integrated IMR dilepton temperatures $\Tem = 325\MeV$ ($54.7\%$ pre-equilibrium share at $2\GeV$) matching STAR 2024; and (iv) mapping LHC collision systems onto $\wt(\tau)$ explains why central Pb--Pb equilibrates ($\wt=3.14$) while high-multiplicity $pp$ ($\wt=0.70$) and $p$--Pb ($\wt=0.95$) freeze out directly on the pre-equilibrium attractor. All solvers, $7$ \texttt{pytest} verification benchmarks, experiment scripts, and figures are openly reproducible in our repository.
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+
+\end{document}

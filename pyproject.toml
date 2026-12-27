@@ -1,0 +1,9 @@
+[project]
+name = "hydro-attractor"
+version = "0.1.0"
+description = "Exact Bjorken relativistic kinetic theory, hydrodynamic attractors, entropy scaling, and operational thermometry (Landau, Tsallis, Dilepton)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

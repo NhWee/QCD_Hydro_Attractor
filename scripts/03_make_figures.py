@@ -374,15 +374,87 @@ def make_fig5(d12: dict, d34: dict) -> None:
     _save(fig, "fig5_small_vs_large_systems")
 
 
+def make_fig6(d5: dict) -> None:
+    """Fig 6: Universal Tsallis q(w_tilde) Attractor Collapse & Quark Chemical Equilibration Audit."""
+    u = d5["audit1_universality"]
+    ch = d5["audit2_chemical_equilibration"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.3))
+    plt.subplots_adjust(wspace=0.28)
+
+    # Panel (a): Universal Tsallis q(w_tilde) collapse across eta/s in {1,2,3} and xi0 in {0,10,100}
+    ax = axes[0]
+    ax.axhline(1.0, color="black", lw=0.9, ls=":")
+    ax.axvline(0.84, color="#666666", ls=":", lw=1.1)
+    ax.text(0.89, 1.006, r"$\tilde{w}_{\mathrm{hyd}}$", fontsize=8.5, color="#444444")
+
+    curves = [
+        ("eta1_xi10", r"$4\pi\eta/s=1,\;\xi_0=10$", "#1f77b4", "-", "o"),
+        ("eta2_xi10", r"$4\pi\eta/s=2,\;\xi_0=10$ (base)", "#d62728", "-", "s"),
+        ("eta3_xi10", r"$4\pi\eta/s=3,\;\xi_0=10$", "#2ca02c", "--", "^"),
+        ("eta2_xi0", r"$4\pi\eta/s=2,\;\xi_0=0$ (iso.)", "#9467bd", "-.", "D"),
+        ("eta2_xi100", r"$4\pi\eta/s=2,\;\xi_0=100$ (oblate)", "#ff7f0e", ":", "v"),
+    ]
+    for key, lbl, col, ls, mk in curves:
+        rec = u[key]
+        ax.plot(rec["w_tilde"], rec["q_tsallis"], ls=ls, marker=mk, ms=4.2, color=col, lw=1.8, alpha=0.9, label=lbl)
+
+    ax.set_xscale("log")
+    ax.set_xlim(0.16, 5.5)
+    ax.set_xticks([0.2, 0.5, 1.0, 2.0, 5.0])
+    ax.get_xaxis().set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.get_xaxis().set_minor_formatter(plt.NullFormatter())
+    ax.set_ylim(0.995, 1.16)
+    ax.set_xlabel(r"$\tilde{w} = \tau T_{\mathrm{Landau}} / (4\pi\eta/s)$")
+    ax.set_ylabel(r"Emergent Tsallis $q(\tilde{w})$ (QCD $\gamma=0.5$)")
+    ax.set_title(r"(a) Universal collapse of microscopic $q(\tilde{w})$ onto an attractor")
+    ax.legend(frameon=False, loc="upper right", fontsize=7.6)
+    ax.grid(alpha=0.22, ls="--")
+
+    # Panel (b): Quark chemical equilibration w_chem vs IMR T_EM and pre-eq yield fraction
+    ax = axes[1]
+    wcs = [0.0, 0.5, 1.0, 1.5]
+    tems = [ch[f"wchem_{w:.1f}"]["T_em_total_MeV"] for w in wcs]
+    fracs = [100.0 * ch[f"wchem_{w:.1f}"]["preeq_fraction_at_2GeV"] for w in wcs]
+
+    ax.axhspan(338.0 - 59.0, 338.0 + 59.0, color="#ffe8cc", alpha=0.55, label=r"STAR 2024 IMR ($338\pm 59\;\mathrm{MeV}$)")
+    ax.axhline(338.0, color="#cc6600", ls=":", lw=1.1)
+    l1, = ax.plot(wcs, tems, "o-", color="#d62728", lw=2.1, ms=6.2, label=r"Time-integrated $T_{\mathrm{EM}}^{\mathrm{tot}}$ (left axis)")
+    ax.set_xlabel(r"Quark chemical equilibration scale $\tilde{w}_{\mathrm{chem}}$")
+    ax.set_ylabel(r"IMR dilepton temperature $T_{\mathrm{EM}}^{\mathrm{tot}}\;[\mathrm{MeV}]$", color="#d62728")
+    ax.tick_params(axis="y", labelcolor="#d62728")
+    ax.set_xticks(wcs)
+    ax.set_xlim(-0.12, 1.62)
+    ax.set_ylim(210.0, 415.0)
+    ax.grid(alpha=0.22, ls="--")
+
+    ax2 = ax.twinx()
+    l2, = ax2.plot(wcs, fracs, "s--", color="#1f77b4", lw=1.9, ms=6.0, label=r"Pre-eq share at $M=2\;\mathrm{GeV}$ (right axis)")
+    ax2.set_ylabel(r"Pre-equilibrium ($\tilde{w}<1$) share at $2\;\mathrm{GeV}\;[\%]$", color="#1f77b4")
+    ax2.tick_params(axis="y", labelcolor="#1f77b4")
+    ax2.set_ylim(0.0, 72.0)
+
+    # Combine legends cleanly
+    h1, lb1 = ax.get_legend_handles_labels()
+    h2, lb2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, lb1 + lb2, frameon=False, loc="upper right", fontsize=7.6)
+    ax.set_title(r"(b) IMR dileptons as a clock for quark chemical equilibration")
+
+    _save(fig, "fig6_audit_universality_and_chemistry")
+
+
 def main():
     d12 = json.loads((ROOT / "results" / "exp1_2_attractor_and_entropy.json").read_text())
     d34 = json.loads((ROOT / "results" / "exp3_4_thermometry_and_systems.json").read_text())
+    d5 = json.loads((ROOT / "results" / "exp5_verification_audit.json").read_text())
     make_fig1(d12)
     make_fig2(d12)
     make_fig3(d34)
     make_fig4(d34)
     make_fig5(d12, d34)
+    make_fig6(d5)
 
 
 if __name__ == "__main__":
     main()
+

@@ -220,6 +220,47 @@ def fit_dilepton_T_eff(M_grid: np.ndarray, yield_dM: np.ndarray, T_init: float =
     return float(res.x[1])
 
 
+def chemical_suppression_factor(w_tilde: float | np.ndarray, w_chem: float = 1.0, beta: float = 1.5) -> np.ndarray:
+    """Quark chemical equilibration fraction q_chem(w_tilde) = n_q / n_q^eq = 1 - exp(-(w_tilde / w_chem)^beta)
+    following Kurkela-Mazeliauskas (PRL 122, 142301) and Coquet et al. (PLB 821, 136626).
+    For w_chem <= 0, returns 1.0 (instantaneous chemical equilibrium).
+    Born q-qbar -> l+l- dilepton rate scales as q_chem(w_tilde)^2."""
+    wt = np.asarray(w_tilde, dtype=np.float64)
+    if w_chem <= 0.0:
+        return np.ones_like(wt, dtype=np.float64)
+    return 1.0 - np.exp(-np.power(np.maximum(wt, 0.0) / w_chem, beta))
+
+
+def dilepton_rate_fermi_dirac_eq(M_grid: np.ndarray, T: float) -> np.ndarray:
+    """Exact thermal equilibrium Born q-qbar -> l+l- rate with Fermi-Dirac quark distributions
+    f_FD(p) = 1 / (exp(p/T) + 1), evaluated via exact 1D/2D integral over (p1, p2 >= M^2/(4 p1))."""
+    u_p = np.linspace(math.log(0.04), math.log(12.0), 120)
+    p = np.exp(u_p)
+    du = u_p[1] - u_p[0]
+    w_p = p * du
+    w_p[0] *= 0.5
+    w_p[-1] *= 0.5
+    f1 = 1.0 / (np.exp(np.minimum(p / T, 500.0)) + 1.0)
+
+    s_nodes = np.linspace(0.0, 1.0, 80)
+    t_max = 10.0
+    t_pts = t_max * (s_nodes**3)
+    dt_ds = 3.0 * t_max * (s_nodes**2)
+    ds = s_nodes[1] - s_nodes[0]
+    w_s = np.full_like(s_nodes, ds)
+    w_s[0] *= 0.5
+    w_s[-1] *= 0.5
+    w_t = dt_ds * w_s
+
+    pref = 5.0 * (ALPHA_EM**2) / (9.0 * math.pi**3)
+    out = np.empty(len(M_grid), dtype=np.float64)
+    for idx, M in enumerate(M_grid):
+        p2 = (M * M) / (4.0 * p[:, None]) + t_pts[None, :]
+        f2 = 1.0 / (np.exp(np.minimum(p2 / T, 500.0)) + 1.0)
+        out[idx] = pref * M * float(np.sum((w_p[:, None] * w_t[None, :]) * f1[:, None] * f2))
+    return out
+
+
 @dataclass
 class ThermometryHistory:
     tau: np.ndarray
